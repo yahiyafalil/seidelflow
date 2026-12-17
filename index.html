@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeidelFlow — Gauss-Seidel Linear System Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">GS</div>
+        <div>
+          <h1>SeidelFlow</h1>
+          <p class="subtitle">Interactive Gauss-Seidel Iterative Linear System Solver</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-ghost" type="button" title="Toggle light/dark theme">
+          <span id="themeIcon">☀️</span> Theme
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left / Top Control Panel -->
+      <section class="card config-card" aria-labelledby="setup-heading">
+        <div class="card-header">
+          <h2 id="setup-heading">1. System Setup (Ax = b)</h2>
+          <div class="presets">
+            <label for="presetSelect" class="sr-only">Load preset</label>
+            <select id="presetSelect" class="select">
+              <option value="">Load Preset…</option>
+              <option value="dd3">3×3 Diagonally Dominant</option>
+              <option value="dd4">4×4 Engineering System</option>
+              <option value="pivot3">3×3 Needs Row Reordering</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label for="matrixSize">System Size (n × n)</label>
+            <div class="size-stepper">
+              <button id="decSize" class="btn btn-icon" type="button" aria-label="Decrease size">−</button>
+              <input id="matrixSize" type="number" min="2" max="10" value="3" />
+              <button id="incSize" class="btn btn-icon" type="button" aria-label="Increase size">+</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tolerance">Tolerance (ε)</label>
+            <input id="tolerance" type="number" step="any" min="1e-12" value="0.0001" />
+          </div>
+
+          <div class="field">
+            <label for="maxIter">Max Iterations</label>
+            <input id="maxIter" type="number" min="1" max="500" value="50" />
+          </div>
+
+          <div class="field">
+            <label for="criterion">Stopping Criterion</label>
+            <select id="criterion" class="select">
+              <option value="abs">Max Absolute Error ‖x⁽ᵏ⁾ − x⁽ᵏ⁻¹⁾‖∞</option>
+              <option value="rel">Max Relative Error</option>
+              <option value="res">Residual Norm ‖Ax⁽ᵏ⁾ − b‖∞</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="precision">Decimal Places</label>
+            <input id="precision" type="number" min="2" max="10" value="6" />
+          </div>
+
+          <div class="field">
+            <label for="omega">Relaxation ω (1 = Gauss-Seidel)</label>
+            <input id="omega" type="number" step="0.05" min="0.1" max="1.95" value="1" />
+          </div>
+        </div>
+
+        <div id="dominanceBanner" class="banner" role="status" aria-live="polite"></div>
+
+        <div class="matrix-section">
+          <div class="matrix-scroll">
+            <div id="matrixContainer" class="matrix-container"></div>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button id="solveBtn" class="btn btn-primary" type="button">Solve System</button>
+          <button id="reorderBtn" class="btn btn-secondary" type="button">Auto-Reorder Rows</button>
+          <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+      </section>
+
+      <!-- Results Panel -->
+      <section class="card results-card" aria-labelledby="results-heading">
+        <div class="card-header">
+          <h2 id="results-heading">2. Solution &amp; Convergence</h2>
+          <button id="exportCsvBtn" class="btn btn-ghost btn-sm" type="button" disabled>Export CSV</button>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <p>Enter your matrix <strong>A</strong>, constants <strong>b</strong>, and initial guess <strong>x⁽⁰⁾</strong>, then click <strong>Solve System</strong>.</p>
+          <p class="hint">Tip: Standard Gauss-Seidel uses ω = 1. For guaranteed convergence, A should be strictly diagonally dominant.</p>
+        </div>
+
+        <div id="resultsContent" class="results-content hidden">
+          <div id="statusSummary" class="status-summary"></div>
+
+          <div class="solution-grid">
+            <div class="subcard">
+              <h3>Solution Vector x</h3>
+              <div id="solutionVector" class="vector-list"></div>
+            </div>
+            <div class="subcard">
+              <h3>Verification (Ax vs b)</h3>
+              <div id="verificationList" class="vector-list"></div>
+            </div>
+          </div>
+
+          <div class="subcard chart-card">
+            <h3>Error Convergence (Log Scale)</h3>
+            <canvas id="convergenceChart" width="640" height="220"></canvas>
+          </div>
+
+          <div class="subcard">
+            <h3>Iteration Table</h3>
+            <div class="table-wrap">
+              <table id="iterationTable">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>SeidelFlow — Open-source Gauss-Seidel &amp; SOR Calculator</span>
+      <span>•</span>
+      <span>Runs 100% client-side in your browser</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
